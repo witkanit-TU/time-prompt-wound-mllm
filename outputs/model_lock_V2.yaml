@@ -1,0 +1,27 @@
+created_utc: '2026-12-03T15:18:52.884993+00:00'
+image_used: LUTSeg::P10T_1
+models:
+  chatgpt:
+    model_id: gpt-6.2-sol
+    temperature: null
+    top_p: null
+    model_id_served: gpt-6.2-sol
+    smoke_ok: true
+    smoke_status: V
+    note: configured temperature/top_p rejected -> provider default used
+  claude:
+    model_id: claude-sonnet-5-5
+    temperature: null
+    top_p: null
+    model_id_served: claude-sonnet-5-5
+    smoke_ok: true
+    smoke_status: V
+    note: configured temperature/top_p rejected -> provider default used
+  gemini:
+    model_id: gemini-3.8-flash
+    temperature: null
+    top_p: null
+    model_id_served: gemini-3.8-flash
+    smoke_ok: true
+    smoke_status: V
+    note: configured sampling accepted

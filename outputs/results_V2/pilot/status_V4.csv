@@ -1,0 +1,7 @@
+analysis_set,model_name,prompt,V,R,H,P,calls,R_rate,H_rate,P_rate
+primary,chatgpt,time_structured,90,0,0,0,90,0.0,0.0,0.0
+primary,chatgpt,zero_shot,90,0,0,0,90,0.0,0.0,0.0
+primary,claude,time_structured,90,0,0,0,90,0.0,0.0,0.0
+primary,claude,zero_shot,90,0,0,0,90,0.0,0.0,0.0
+primary,gemini,time_structured,90,0,0,0,90,0.0,0.0,0.0
+primary,gemini,zero_shot,90,0,0,0,90,0.0,0.0,0.0

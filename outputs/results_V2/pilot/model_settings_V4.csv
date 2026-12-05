@@ -1,0 +1,4 @@
+model_name,model_id_requested,model_id_served,temperature,top_p,max_output_tokens,thinking_enabled,thinking_effort,thinking_budget_tokens,web_access,channel,first_query,last_query
+claude,claude-sonnet-5-5,claude-sonnet-5-5,default,default,4000,True,high,default,off,API,2026-12-04T10:50:02.662277+00:00,2026-12-04T11:48:07.407588+00:00
+gemini,gemini-3.8-flash,gemini-3.8-flash,default,default,4000,default,default,default,off,API,2026-12-04T10:50:08.832784+00:00,2026-12-04T11:47:58.513013+00:00
+chatgpt,gpt-6.2-sol,gpt-6.2-sol,default,default,4000,default,default,default,off,API,2026-12-04T10:50:19.711759+00:00,2026-12-04T11:48:11.468742+00:00

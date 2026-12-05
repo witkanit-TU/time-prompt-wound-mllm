@@ -1,0 +1,7 @@
+analysis_set,model,prompt,n,exact_agreement,quadratic_weighted_kappa,under_call_surgical,debrided_heel_exception
+primary,chatgpt,time_structured,30,0.5,0.2727272727272727,10,0
+primary,chatgpt,zero_shot,30,0.5333333333333333,0.4137931034482759,10,0
+primary,claude,time_structured,30,0.5,0.4220183486238531,6,0
+primary,claude,zero_shot,30,0.5333333333333333,0.4631578947368421,7,0
+primary,gemini,time_structured,30,0.6,0.3076923076923077,8,0
+primary,gemini,zero_shot,30,0.5333333333333333,0.33009708737864085,7,0

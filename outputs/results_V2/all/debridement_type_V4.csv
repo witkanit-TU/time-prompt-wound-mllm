@@ -1,0 +1,13 @@
+analysis_set,model,prompt,n,exact_agreement,quadratic_weighted_kappa,under_call_surgical,debrided_heel_exception
+exploratory_secondary,chatgpt,time_structured,13,0.5384615384615384,0.17721518987341767,5,0
+exploratory_secondary,chatgpt,zero_shot,13,0.5384615384615384,0.4845814977973568,4,0
+exploratory_secondary,claude,time_structured,13,0.6923076923076923,0.6513409961685823,2,0
+exploratory_secondary,claude,zero_shot,13,0.6923076923076923,0.5038167938931297,3,0
+exploratory_secondary,gemini,time_structured,13,0.9230769230769231,0.9547038327526133,1,0
+exploratory_secondary,gemini,zero_shot,13,0.8461538461538461,0.7796610169491526,1,0
+primary,chatgpt,time_structured,141,0.48936170212765956,0.2666734652253723,34,0
+primary,chatgpt,zero_shot,141,0.574468085106383,0.3386905134137952,30,0
+primary,claude,time_structured,141,0.5602836879432624,0.3881937436932391,18,0
+primary,claude,zero_shot,141,0.5957446808510638,0.33578934653943715,24,0
+primary,gemini,time_structured,141,0.5602836879432624,0.23943196829590485,26,0
+primary,gemini,zero_shot,141,0.5390070921985816,0.2478212644588812,26,0

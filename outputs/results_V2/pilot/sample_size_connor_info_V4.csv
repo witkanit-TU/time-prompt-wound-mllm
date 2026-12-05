@@ -1,0 +1,7 @@
+model,alpha,p_time_only,p_zero_only,n_required,n_available_primary_datasets
+chatgpt,alpha_0.05_one_primary_model,0.0,0.06666666666666667,116.0,141
+chatgpt,alpha_holm_worst_3,0.0,0.06666666666666667,155.0,141
+claude,alpha_0.05_one_primary_model,0.06666666666666667,0.06666666666666667,,141
+claude,alpha_holm_worst_3,0.06666666666666667,0.06666666666666667,,141
+gemini,alpha_0.05_one_primary_model,0.1,0.0,77.0,141
+gemini,alpha_holm_worst_3,0.1,0.0,102.0,141

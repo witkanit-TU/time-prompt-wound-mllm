@@ -1,0 +1,13 @@
+analysis_set,model_name,prompt,P,V,R,H,calls,R_rate,H_rate,P_rate
+exploratory_secondary,chatgpt,time_structured,0,39,0,0,39,0.0,0.0,0.0
+exploratory_secondary,chatgpt,zero_shot,0,39,0,0,39,0.0,0.0,0.0
+exploratory_secondary,claude,time_structured,0,39,0,0,39,0.0,0.0,0.0
+exploratory_secondary,claude,zero_shot,0,39,0,0,39,0.0,0.0,0.0
+exploratory_secondary,gemini,time_structured,0,39,0,0,39,0.0,0.0,0.0
+exploratory_secondary,gemini,zero_shot,0,39,0,0,39,0.0,0.0,0.0
+primary,chatgpt,time_structured,0,423,0,0,423,0.0,0.0,0.0
+primary,chatgpt,zero_shot,0,423,0,0,423,0.0,0.0,0.0
+primary,claude,time_structured,1,422,0,0,423,0.0,0.0,0.002364066193853428
+primary,claude,zero_shot,0,423,0,0,423,0.0,0.0,0.0
+primary,gemini,time_structured,0,423,0,0,423,0.0,0.0,0.0
+primary,gemini,zero_shot,0,423,0,0,423,0.0,0.0,0.0

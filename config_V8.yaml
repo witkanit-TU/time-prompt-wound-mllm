@@ -1,0 +1,196 @@
+# TIME-structured vs zero-shot prompting of multimodal LLMs
+# for non-viable tissue identification in chronic wound images
+# Config V8 (2026-12-04): = V7 + analysis.primary_framing: estimation (PI decision 2026-12-04 after pilot): primary = paired accuracy difference + 95% CI; McNemar mid-p + Holm become secondary.
+# Edit this file only; scripts read everything from here. Prompts unchanged from V1.
+
+study_id: time_prompt_pilot
+seed: 20261203
+
+paths:
+  prompts_file: prompts_V1.md
+  reference_csv: outputs/reference_V2.csv
+  raw_jsonl: outputs/raw_responses_V2.jsonl
+  parsed_csv: outputs/parsed_responses_V2.csv
+  pilot_list_csv: outputs/pilot_images_V2.csv
+  results_dir: outputs/results_V2
+  # PI review of heel location / stable dry eschar (template created by build_reference_V2.py)
+  heel_review_csv: inputs/heel_eschar_review_V2.csv
+  # written by smoke_test_V2.py: settings each API actually accepted (overrides config)
+  model_lock: outputs/model_lock_V2.yaml
+  smoke_test_log: outputs/smoke_test_V2.jsonl
+
+# ---------------------------------------------------------------------------
+# Datasets
+#   role: primary   -> used for primary outcome (needs necrosis AND slough labels)
+#         secondary -> used only for outcomes its labels support
+#         off       -> ignored
+# ---------------------------------------------------------------------------
+datasets:
+  LUTSeg:
+    role: primary
+    licence: CC BY 4.0
+    # Download on your computer (Hugging Face):
+    #   python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='ksanchez84/LUTSeg', repo_type='dataset', local_dir='data/LUTSeg')"
+    root: data/LUTSeg
+    images_dir: Images
+    masks_dir: Masks            # single-channel tissue IDs (NOT Masks_RGB)
+    metadata_jsonl: metadata.jsonl
+    mask_format: index
+    class_map:                  # mask ID -> canonical class
+      0: background
+      1: epithelial
+      2: slough
+      3: granulation
+      4: necrosis
+      5: other
+      255: ignore
+    has_labels: [necrosis, slough]
+
+  LUTSeg_examples:
+    role: primary
+    licence: CC BY 4.0
+    # 13 example images (3 patients) from github.com/carlosh93/TiSage (commit e60de98), already in data/
+    # Same images as part of full LUTSeg -> skipped automatically once data/LUTSeg is downloaded
+    root: data/LUTSeg_examples
+    images_dir: Images
+    masks_dir: Masks
+    mask_format: index
+    skip_if_present: LUTSeg
+    class_map:
+      0: background
+      1: epithelial
+      2: slough
+      3: granulation
+      4: necrosis
+      5: other
+      255: ignore
+    has_labels: [necrosis, slough]
+
+  WoundTissue:
+    role: "secondary"           # exploratory only (PI 2026-12-03): all 13 public images are wound cut-outs on a blue background
+    licence: CC BY-NC-SA 4.0 (non-commercial research only)
+    # git clone https://github.com/akabircs/WoundTissue data/WoundTissue
+    # NOTE: public repo contains only 13 of the 147 images described in the paper.
+    root: data/WoundTissue
+    images_dir: image
+    masks_dir: label
+    mask_format: rgb
+    colour_map:                 # RGB -> canonical class (nearest colour within tolerance)
+      "0,0,255": background
+      "255,0,0": granulation
+      "255,255,0": slough
+      "255,255,255": other      # maceration
+      "0,0,0": necrosis
+      "135,206,235": other      # tendon (sky blue; exact value unverified)
+      "255,200,124": other      # bone (cream)
+    colour_tolerance: 40
+    has_labels: [necrosis, slough]
+
+  DFUTissue:
+    role: "off"                 # no necrosis/eschar labels in public masks; switch to "secondary" for slough-only analysis
+    licence: not stated in repository - confirm with authors before use
+    # git clone https://github.com/uwm-bigdata/DFUTissueSegNet  (use DFUTissue/Labeled/Original)
+    root: data/DFUTissueSegNet/DFUTissue/Labeled/Original
+    images_dir: Images          # sub-folders Test/ and TrainVal/ are searched recursively
+    masks_dir: Annotations
+    mask_format: index
+    class_map:
+      0: background
+      1: slough                 # fibrin
+      2: granulation
+      3: other                  # callus
+    has_labels: [slough]
+
+# ---------------------------------------------------------------------------
+# Reference-standard rules (pre-specified; change BEFORE running the main study)
+# All percentages are % of wound area (= all non-background, non-ignore pixels)
+# ---------------------------------------------------------------------------
+reference_rules:
+  presence_threshold_pct: 1.0             # tissue "present" if >= this % of wound area
+  sensitivity_thresholds_pct: [0.0001, 5.0]  # >0% and >=5% sensitivity analyses
+  debridement:
+    indicated_if_nonviable_pct_ge: 1.0    # any non-viable tissue -> debridement indicated
+    surgical_if_necrosis_pct_ge: 1.0      # any necrosis/eschar -> sharp/surgical
+    surgical_if_nonviable_pct_ge: 50.0    # or non-viable >= 50% -> sharp/surgical  [[ตรวจ]] threshold set by investigator, no guideline source yet
+    # NPIAP/EPUAP/PPPIA 2019: do not debride stable, hard, dry eschar on the heel
+    # (or ischaemic limb) when infection is not suspected. Masks cannot show this,
+    # so the PI marks it per image in paths.heel_review_csv:
+    #   heel = yes | no | unknown ; stable_dry_eschar = yes | no | not_assessable
+    # heel == yes AND stable_dry_eschar == yes -> debridement_indicated = 0, type = none
+    heel_stable_eschar_exception: true
+  # wound location from dataset metadata (keys containing these words), used for heel subgroup
+  location_metadata_keys: [location, site, anatomic, body_part]
+
+# ---------------------------------------------------------------------------
+# Models: fill in exact model IDs/versions before running.
+# API keys are read from environment variables only:
+#   OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_API_KEY (or GEMINI_API_KEY)
+# temperature / top_p: null = do not send (provider default; logged as "default")
+# thinking: enabled true/false; effort (OpenAI reasoning_effort) or budget_tokens
+#   (Anthropic / Gemini thinking budget). Anthropic requires temperature unset when thinking is on.
+# Web access/tools are never enabled by the script (logged as web_access=off).
+# ---------------------------------------------------------------------------
+# Models chosen 2026-12-03 (PI). Run smoke_test_V2.py first: 1 call per model, records the
+# version string served and whether temperature is accepted (else provider default).
+# Lock these IDs for the whole study.
+# API budget: ~5,000 THB. Calls: pilot 540 + main 2,232 (124 non-pilot images x 3 x 2 x 3) = 2,772.
+# Pilot outputs are reused in the main run only if prompts are unchanged (checked by prompt hash);
+# otherwise pilot images are re-run automatically.
+models:
+  - name: chatgpt
+    provider: openai            # openai | anthropic | google | mock
+    model_id: "gpt-6.2-sol"     # stable, image input (official docs checked 2026-12-03); $2 / $10 per 1M tokens
+    temperature: null           # API accepts only default (smoke 2026-12-03)
+    top_p: null
+    max_output_tokens: 4000
+    min_interval_s: 1            # min seconds between starts of calls to this model (run_pilot_V3)
+    thinking: {enabled: null, effort: null, budget_tokens: null}    # provider default reasoning; logged
+  - name: claude
+    provider: anthropic
+    model_id: "claude-sonnet-5-5"   # stable, image input; $2 / $10 per 1M tokens
+    temperature: null           # anthropic SDK has no temperature kwarg; provider default
+    top_p: null
+    max_output_tokens: 4000
+    min_interval_s: 1            # min seconds between starts of calls to this model (run_pilot_V3)
+    # adaptive thinking is the model default (cannot be disabled except "between_tools");
+    # effort "high" = Sonnet 5.5 default, sent explicitly so it is logged
+    thinking: {enabled: true, effort: high, budget_tokens: null}
+  - name: gemini
+    provider: google
+    model_id: "gemini-3.8-flash"    # stable GA 2026-09-02 (3.5-flash deprecated 2026-10-08, redirected to 3.6); price [[ตรวจ]]
+    temperature: null           # PI decision 2026-12-03: provider default for all 3 models
+    top_p: null
+    max_output_tokens: 4000
+    min_interval_s: 6            # ~10 requests/min; free tier also has a daily cap (20/day seen 2026-12-04)
+    thinking: {enabled: null, effort: null, budget_tokens: null}    # provider default thinking; logged
+
+prompts: [zero_shot, time_structured]
+runs_per_condition: 3          # run 1 = pre-specified primary; runs 1-3 for Fleiss kappa
+primary_run: 1
+
+pilot:
+  n_images: 30
+  stratify_by: dataset
+  max_image_side_px: 1568      # downscale larger images before sending
+  sleep_between_calls_s: 1.0
+  max_retries: 4
+
+analysis:
+  primary_outcome: nonviable_present
+  outcomes: [nonviable_present, necrosis_present, slough_present, debridement_indicated]
+  # Response status: V valid | R refusal/no answer | H hedged/unclear | P parse failure
+  # Primary: R/H/P counted as wrong. Sensitivity: R/H/P excluded.
+  parse_failure_policy: incorrect   # incorrect (primary) | exclude (sensitivity)
+  json_trailing_comma_tolerant: true   # strict parse first; if it fails, remove commas before } or ] (outside strings) and retry; logged as json_repaired
+  # PI decision 2026-12-04 after pilot: primary framing = estimation (no hypothesis test as primary)
+  #   estimand: per model, paired difference in accuracy for nonviable_present, TIME - zero-shot,
+  #   run 1, R/H/P = incorrect; 95% CI = patient-cluster percentile bootstrap (bootstrap_reps, seed);
+  #   supplementary simultaneous CI 1 - alpha/3 = 98.33% (Bonferroni over 3 models).
+  #   McNemar mid-p + Holm (primary_test, multiplicity below) are reported as SECONDARY analyses.
+  primary_framing: "estimation"
+  primary_test: midp_mcnemar        # sensitivity: exact conditional McNemar
+  majority_of_runs_sensitivity: true  # majority-of-3 as sensitivity alongside run 1
+  multiplicity: holm                # across models for the primary outcome
+  alpha: 0.05
+  bootstrap_reps: 2000              # patient-cluster bootstrap for paired difference CI
+  power_target: 0.80

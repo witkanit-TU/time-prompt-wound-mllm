@@ -1,0 +1,4 @@
+model,n_pilot,discordant_time_only,discordant_zero_only,var_per_image,n_planned,halfwidth95_iid,halfwidth98.33_iid,design_effect_pilot,halfwidth95_with_deff,halfwidth98.33_with_deff,note
+chatgpt,141,3,12,0.10230873698506111,141,0.05279525554423543,0.06448627438876947,1.0011731422918864,0.05282621464058549,0.06452408908937994,from pilot discordance (few discordant pairs: rough guide only); deff = (cluster-bootstrap SE / iid SE)^2 in the pilot
+claude,141,5,8,0.09174588803380111,141,0.049995606250202156,0.061066668768789356,1.2861226220226802,0.0566986903709803,0.06925408859293111,from pilot discordance (few discordant pairs: rough guide only); deff = (cluster-bootstrap SE / iid SE)^2 in the pilot
+gemini,141,8,5,0.09174588803380111,141,0.049995606250202156,0.061066668768789356,1.2254668014522074,0.05534553810233565,0.06760129332589253,from pilot discordance (few discordant pairs: rough guide only); deff = (cluster-bootstrap SE / iid SE)^2 in the pilot
